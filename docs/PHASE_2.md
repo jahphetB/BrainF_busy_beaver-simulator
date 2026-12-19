@@ -1,42 +1,19 @@
-# Phase 2 completion record
+# Historical validation of bounded searches
 
-## Delivered
+Engine 0.2.0 introduced streaming enumeration, direct lookup by candidate rank,
+exact syntax counts, resource budgets and per-program JSONL exports.
+The [validation run](../benchmarks/phase2-validation.json) covered lengths
+one through four at 512 steps. At length four, the largest observed values were
+512 steps, 4 output bytes and 5 visited cells. All valid programs were classified
+and the 1,484 that halted produced 228 distinct outcomes.
 
-1. Configurable lazy enumeration for lengths 1-7, direct candidate-rank decoding,
-   exact valid-syntax counts, JSON settings, and a no-execution cost preview.
-2. Executed-step/output/visited-cell/final-nonzero measurements and productivity
-   ratios; T/O/M/D/U summaries; replayable record witnesses; explicit tape,
-   output, state-history, deadline, candidate, and outcome-storage budgets.
-3. Bounded streaming aggregation and JSONL export, byte-based tape storage,
-   elimination of unnecessary cycle history for loop-free source, and measured
-   performance/feasibility pilots with reproducible sampling and source hashes.
+The 61 tests at this milestone passed on Python 3.13.1. They included 3,028
+comparisons with archived executions, checks at resource boundaries, deadline
+and coverage accounting, storage limits, replay of example programs and exports.
 
-The original semantics and 100/512-step length-four results remain unchanged.
-Configuration/output controls stop evaluation; they do not turn resource limits
-into proof of nontermination. Unexamined candidates are reported separately.
+For valid four-command programs, the archived interpreter took 3.83 times as
+long as the bounded core in the [pilot](../benchmarks/README.md). The pilot
+sampled lengths five through seven. The later [version-one study](PHASE_3.md)
+covered every candidate at lengths five and six.
 
-## Verification
-
-`python -B -m unittest discover -s tests -v`: **61 tests passed** on Python 3.13.1.
-This includes the preserved 3028 independent valid-program comparisons and
-additional limit, metric, streaming, deadline, combinatorial-count, export, and
-record-replay checks. A sandbox filesystem restriction affected one temporary-file
-test; the test and full suite passed with the required filesystem permission.
-
-The small validation run covers lengths 1-4 at 512 steps. Length four reproduces
-T=512, O=4, M=5, D=228, U=0. The saved benchmark measures a 3.83x core timing
-ratio versus the original archived interpreter on valid length-four programs,
-and much lower traced allocation peaks for the streaming runner. See
-[benchmark methodology and limitations](../benchmarks/README.md).
-
-No exhaustive search for lengths 5-7 was run. Their benchmark observations come
-from fixed-seed samples, not complete research datasets. No new theoretical
-maximum, novelty, or publication claim is made.
-
-## Next phase, awaiting approval
-
-Phase 3 will execute progressively larger feasible experiments, export versioned
-research datasets and provenance, replay records, and compare limits/semantics.
-Begin with lengths five and six at 512 steps under documented time/storage
-budgets, then examine actual cost and unresolved programs before increasing
-cutoffs or attempting length seven. Sample projections are not guaranteed times.
+See the [experiment guide](EXPERIMENTS.md) for current limits and commands.

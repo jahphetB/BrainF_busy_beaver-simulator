@@ -1,27 +1,30 @@
-# Approved five-phase implementation plan
+# Research scope and open questions
 
-Each phase has three task groups and requires approval before the next phase.
-Make at least two focused commits per phase and push completed work. Use tabs
-for new code, keep research and presentation separate, and report real checks.
+The [published study](../paper/report.md) covers every command string of lengths
+one through six. The [interactive page](https://yaphet-bashahider.vercel.app/#/bfbbn-page)
+pairs the results with an 8-bit simulator. The Python engine supports bounded
+searches through length seven.
 
-Phases 1-4 are implemented and verified. Phase 5 awaits approval. Completion
-records: [Phase 1](PHASE_1.md), [Phase 2](PHASE_2.md), [Phase 3](PHASE_3.md),
-[Phase 4](PHASE_4.md).
+## Open questions
 
-| Phase | Task groups | Completion evidence |
-| --- | --- | --- |
-| 1: Audit and validation | Preserve baseline/semantics; modular Python refactor; regression and differential tests. | Original and extended length-four results reproduced, all valid final states compared, semantics and corrections documented. |
-| 2: Experimental engine | Configurable streaming enumeration for 1-7; resource metrics and limits; performance improvements and benchmarks. | Correct accounting and metrics, regression agreement, measured cost estimates before large runs. |
-| 3: Reproducible experiments | Progressively run feasible lengths; version datasets/configuration/provenance; examine limit and memory sensitivity. | Replayed witnesses, reproducible datasets, T/O/M/D/U summaries with uncertainty. |
-| 4: Paper | Verify related work; analyze results and generate figures; write 6-8-page editable report. | Checked citations, data-backed claims, reproducible figures, reviewed rendered paper and honest novelty assessment. |
-| 5: Website | React/Vite presentation/dashboard; bounded simulator; tests, production build, deployment guidance. | Shared Python/JS fixtures, actual datasets, responsive and accessible controls, verified build. |
+- **Termination.** Can an argument about memory growth or another invariant
+  resolve any of the 88 six-command programs still undecided after 4,096 steps?
+  The [five-command proof](RESULTS.md#termination-and-nontermination-evidence)
+  illustrates what additional evidence can establish.
+- **Outcome definitions.** How many programs become equivalent if only output
+  matters, or if trailing zero cells are ignored? The saved records allow both
+  comparisons while preserving the published definition.
+- **Execution rules.** Would classifications still agree across cell widths
+  with different inputs, boundary rules or longer programs?
+- **Search cost.** Length seven has 2,097,152 candidates. The [pilot](../benchmarks/README.md)
+  and [measured export times](RESULTS.md#scope-and-limits) cover different workloads.
+  Rare long runs and storage costs make extrapolation uncertain.
 
-Primary experiments use exactly n commands, empty input, and
-`legacy-u8-right-v1`. Preserve historical allocated-tape outcome equivalence.
-Report observed lower bounds when incomplete coverage or unresolved executions
-could alter records. Discuss computational feasibility before expensive runs.
+## Historical milestones
 
-Phase 2 owns `config.py`, `experiments.py`, `export.py`, and `benchmarks/`
-extensions. Phase 3 owns `data/runs/` and experiment configurations. Phase 4 owns
-`paper/`, references and figures. Phase 5 owns `website/`, with components in
-`src/components/` and separate scoped styles in `src/styles/`.
+| Milestone | Evidence |
+| --- | --- |
+| [Baseline validation](PHASE_1.md) | Comparison with the archived interpreter at two instruction limits |
+| [Bounded search](PHASE_2.md) | Resource accounting, streaming exports and performance measurements |
+| [Version-one datasets](PHASE_3.md) | Full candidate coverage, paired experiments and nontermination evidence |
+| [Research report](PHASE_4.md) | Figures, literature comparison and verification of the paper |
