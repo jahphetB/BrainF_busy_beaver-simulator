@@ -74,7 +74,8 @@ how state history is bounded.
 ## Background references
 
 - [Brainfuck reference](https://brainfuck.org/brainfuck.html), Daniel B. Cristofani.
-- [Algorithmic complexity](https://www.scholarpedia.org/article/Algorithmic_complexity),
-  Scholarpedia: plain/prefix distinctions and description-machine dependence.
+- Marcus Hutter, [Algorithmic complexity](https://www.hutter1.net/ai/kolmo.pdf)
+  (Scholarpedia, 2008, doi:10.4249/scholarpedia.2573), explains how plain and
+  prefix complexity differ and why the choice of reference machine matters.
 
 See the [literature comparison](../paper/LITERATURE_AUDIT.md) for related searches and their different execution rules.
