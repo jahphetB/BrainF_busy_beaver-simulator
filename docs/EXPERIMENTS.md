@@ -1,13 +1,11 @@
-# Phase 2 experimental engine
+# Running bounded searches
 
-For the completed Phase 3 study and versioned datasets, see
-[RESULTS.md](RESULTS.md) and [PHASE_3_REPRODUCIBILITY.md](PHASE_3_REPRODUCIBILITY.md).
-This guide preserves the Phase 2 engine workflow; its saved benchmark/version
-and test-count statements describe that phase.
+Use `python generate.py experiment` to enumerate programs and summarize their
+behavior as they run. The default `python generate.py` reproduces the original
+four-command experiment with a 100-step limit. Both use the Python standard library.
 
-The default `python generate.py` command still reproduces the original
-100-step length-four baseline. Use the separate `experiment` command for
-streaming searches with resource limits. No third-party dependencies are needed.
+For the four published datasets, see the [results](RESULTS.md) and
+[dataset reproduction guide](PHASE_3_REPRODUCIBILITY.md).
 
 ## Reproduce the small validation run
 
@@ -17,21 +15,9 @@ python generate.py experiment --config experiments/configs/phase2-validation.jso
 python -B -m unittest discover -s tests -v
 ```
 
-This covers lengths 1-4 at 512 steps per program with empty input. The
-configuration records every budget, including the total 30-second cooperative
-deadline. The measured engineering validation is preserved in
-[`benchmarks/phase2-validation.json`](../benchmarks/phase2-validation.json).
-
-| Length | T | O | M | D | U |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | 1 | 1 | 2 | 5 | 0 |
-| 2 | 2 | 2 | 3 | 19 | 0 |
-| 3 | 3 | 3 | 4 | 67 | 0 |
-| 4 | 512 | 4 | 5 | 228 | 0 |
-
-These are validation results under one model and one instruction budget, not a
-novelty claim or the completed Phase 3 experimental study. Original 100-step
-results and independent archived-code regression tests remain intact.
+The validation configuration covers lengths 1-4 with empty input, 8-bit
+cells, 512 steps per program and a 30-second deadline for the full search.
+The [saved report](../benchmarks/phase2-validation.json) provides reference values.
 
 ## Metrics and uncertainty
 
@@ -47,21 +33,30 @@ For evaluated programs of exactly length n:
   another execution resource limit. Both classes remain unresolved.
 
 T/O/M are null when there is no halted witness. D and U can be zero even for
-an empty evaluated prefix; this does not imply that the unevaluated search space
+an empty evaluated prefix. This does not imply that the unevaluated search space
 has no outcomes or unresolved programs. `coverage.not_evaluated_candidates`
 always reports candidates that were never executed or syntax-classified.
 
 Every valid record also includes final nonzero cells, the final tape, output
 bytes, steps/source-length and output-bytes/source-length ratios. These describe
-the observed prefix for interrupted executions; only halted executions contribute
+the observed prefix for interrupted executions. Only halted executions contribute
 to T/O/M/D. Nonzero-cell count is a final-state measurement, not a peak.
 
-Summaries store one replayable witness and a tie count per maximum, rather than
-an unbounded list of ties. The maximum ratios are T/n and O/n within each length.
+For each maximum, the summary includes one example program (a witness) and
+the number of programs tied at that value. The maximum ratios are T/n and O/n within each length.
 Counts include every evaluated candidate exactly once. `exhaustive` means all
-`8^n` candidates were considered; `fully_resolved` additionally requires U=0.
+`8^n` candidates were considered. `fully_resolved` additionally requires U=0.
 Incomplete coverage or U>0 labels productivity records as observed lower bounds.
 Even a complete result applies only to the documented finite model and length.
+
+| Length | T | O | M | D | U |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1 | 1 | 2 | 5 | 0 |
+| 2 | 2 | 2 | 3 | 19 | 0 |
+| 3 | 3 | 3 | 4 | 67 | 0 |
+| 4 | 512 | 4 | 5 | 228 | 0 |
+
+These values correspond to the validation configuration above.
 
 ## Preview cost without running a search
 
@@ -95,8 +90,8 @@ JSON configuration and budget flags cannot be mixed, avoiding hidden overrides.
 | Budget | Default | Scope |
 | --- | ---: | --- |
 | `max_steps` | 512 | Executed instructions per program. |
-| `max_programs_per_length` | 10000 | Includes invalid candidates; null removes this cap. |
-| `max_seconds` | 30 | Whole experiment; finite and positive. |
+| `max_programs_per_length` | 10000 | Includes invalid candidates. A value of null removes this cap. |
+| `max_seconds` | 30 | Whole experiment. Must be finite and positive. |
 | `max_distinct_outcomes` | 100000 | Retained exact outcome keys per length. |
 | `max_outcome_bytes` | 16777216 | Retained output+tape byte payload per length. |
 | `limits.max_tape_cells` | 4096 | Allocated cells per program. |
@@ -111,15 +106,15 @@ outcome byte budgets measure payload, not Python object overhead or process RSS.
 Separate entry-count caps bound metadata growth. Tape/output snapshots create
 bounded temporary copies. Deadlines are checked cooperatively, so configuration,
 syntax, aggregation, filesystem I/O and operating-system delays can overshoot
-the nominal wall-clock budget. This is not a hard operating-system sandbox.
+the nominal wall-clock budget.
 
 When a new halted outcome would exceed retained storage, the runner counts that
 known-distinct outcome without retaining its key and immediately stops that
 length. D therefore stays exact for the evaluated prefix, with
 `unretained_final_distinct_outcome=true`. The halted result is still counted and
 exported. No later results are compared against an incomplete set. Repeated
-outcomes at the storage cap do not require new keys. Budgets reset per length;
-the global deadline does not reset.
+outcomes at the storage cap do not require new keys. Budgets reset per length.
+The global deadline does not reset.
 
 ## Stream results to disk
 
@@ -127,28 +122,21 @@ the global deadline does not reset.
 python generate.py experiment --lengths 4 --report summary.json --records records.jsonl
 ```
 
-Use new filenames; existing outputs are never overwritten. Parent directories
+Use new filenames. Existing outputs are never overwritten. Parent directories
 must already exist. JSONL writes one evaluated record per line, including invalid
 source, resource reasons, metrics, and final state. It does not accumulate a result
 list in memory. JSON encodes output as integer byte arrays. Output files can grow
 large, so estimate work and use bounded configurations before exporting larger
-searches. I/O failure aborts the command; incomplete files are not completed runs.
+searches. I/O failure aborts the command. Incomplete files are not completed runs.
 The summary is written only after execution succeeds.
 
-Phase 3 will add publication datasets, provenance manifests, checksums, limit
-sensitivity experiments, and expanded record investigations.
+## How a search runs
 
-## Architecture and validation
+In [the Python package](../src/brainfuck_research/), `config.py` validates
+budgets and `enumeration.py` generates candidates in order. The interpreter
+returns a result for each program. `StreamingSummary` in `analysis.py` updates
+counts and retains distinct outcomes. `experiments.py` tracks coverage and
+deadlines. `experiment_cli.py` uses `export.py` to stream records.
 
-`config.py` validates budgets; `enumeration.py` streams candidates and supports
-direct rank decoding for benchmarks; `interpreter.py` executes with limits;
-`StreamingSummary` aggregates exact counts with bounded storage; `experiments.py`
-tracks coverage and deadlines; `experiment_cli.py` loads settings and streams
-`export.py` records. The original materialized baseline is kept for compatibility
-and regression testing only.
-
-61 tests passed on Python 3.13.1, including the original 3028 valid-program
-differential comparisons, resource boundaries, accounting, replayed T/O/M
-witnesses, storage-cap duplicates, deterministic deadline tests, configuration
-validation, and JSON/JSONL integration. One Windows sandbox run denied temporary
-directory access; the export test and full suite passed when run with permission.
+For compressed CSV and JSONL files with checksums and source information,
+use the [dataset command](PHASE_3_REPRODUCIBILITY.md#re-execute-the-study).
